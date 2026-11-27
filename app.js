@@ -776,7 +776,7 @@ function caesarDecodePrintable(text, shift = CLEARKEY_CAESAR_SHIFT) {
 function decodeClearKeyEntry(entry) {
   if (typeof entry !== 'string') return entry;
   const trimmed = entry.trim();
-  if (!trimmed || trimmed.includes(':') || trimmed.includes('=')) return trimmed;
+  if (!trimmed || trimmed.includes(':') || /^[0-9a-fA-F-]{32,36}=[0-9a-fA-F]{32}/.test(trimmed)) return trimmed;
   const payload = trimmed.startsWith('ck:') ? trimmed.slice(3) : trimmed;
   try {
     const shifted = atob(payload);
