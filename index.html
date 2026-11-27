@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Embeddable DashPlay video player for .m3u8, .mpd, .flv, .mp4, and .mkv streams.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#000000">
+  <title>DashPlay</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d8542d'/%3E%3Cpath d='m11 8 13 8-13 8Z' fill='%23fff'/%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script defer src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js" onerror="this.onerror=null;this.src='vendor/mpegts-1.8.0.js'"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" onerror="this.onerror=null;this.src='vendor/hls-1.6.13.min.js'"></script>
+  <script type="module" src="app.js?v=6"></script>
+</head>
+<body>
+  <main id="main" class="embed-shell">
+    <div id="player" class="video-shell" tabindex="0" role="region" aria-label="Video player" aria-keyshortcuts="Space K M F P W ArrowLeft ArrowRight">
+      <video id="video" controls playsinline disableRemotePlayback preload="metadata" aria-label="Video playback"></video>
+      <div id="channel-switcher" class="channel-switcher" role="group" aria-label="Stream channels" hidden></div>
+      <button id="center-play" class="center-play" type="button" aria-label="Start video" title="Play video" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 15 8-15 8Z"/></svg></button>
+      <div id="video-message" class="video-message" hidden>
+        <span class="message-icon" aria-hidden="true">!</span>
+        <strong id="video-message-title"></strong>
+        <p id="video-message-text"></p>
+        <div class="error-actions">
+          <button id="retry-button" class="secondary-button" type="button">Try again <span aria-hidden="true">↻</span></button>
+        </div>
+      </div>
+      <div id="player-controls" class="player-controls" role="group" aria-label="Playback controls" hidden>
+        <p id="screenshot-feedback" class="tool-feedback" role="status" aria-live="polite" hidden></p>
+        <div class="timeline-row"><input id="seek-control" type="range" min="0" max="0" step="0.1" value="0" disabled aria-label="Seek"><span id="time-display" class="time-display">0:00 / 0:00</span></div>
+        <div class="control-buttons">
+          <button id="play-toggle" class="control-button" type="button" aria-label="Play" title="Play (Space / K)" disabled><svg id="play-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m7 4 15 8-15 8Z"/></svg><svg id="pause-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button>
+          <button id="mute-toggle" class="control-button" type="button" aria-label="Mute" title="Mute (M)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path id="sound-icon" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path id="muted-icon" d="m17 9 5 6m0-6-5 6" hidden/></svg></button>
+          <input id="volume-control" class="volume-control" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          <button id="live-toggle" class="live-button" type="button" aria-label="Go to live" title="Go to live" hidden disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m4 5 12 7-12 7Zm14 0h3v14h-3Z"/></svg><span>Live</span></button>
+          <div class="control-spacer"></div>
+          <div class="quality-control"><label for="quality-select" class="visually-hidden">Quality</label><select id="quality-select" disabled aria-describedby="quality-hint"><option value="-1">Loading…</option></select><span id="quality-hint" class="visually-hidden">Available qualities appear after loading.</span></div>
+          <button id="screenshot-button" class="control-button screenshot-button" type="button" aria-label="Save screenshot" title="Save current frame as PNG" disabled aria-describedby="screenshot-feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="12" r="4"/></svg><span id="screenshot-label" class="visually-hidden">Save screenshot</span></button>
+          <button id="speed-toggle" class="control-button speed-button" type="button" aria-label="Playback speed" title="Playback speed (1.0x)" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 12 3.5-3.5"/><path d="M7.5 12a4.5 4.5 0 0 1 9 0"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
+          <button id="pip-toggle" class="control-button" type="button" aria-label="Picture-in-Picture" title="Picture in Picture (P)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="8" height="7" rx="1" fill="currentColor"/></svg></button>
+          <button id="web-fullscreen-toggle" class="control-button" type="button" aria-label="Web fullscreen" title="Web fullscreen (W)" aria-pressed="false"><svg id="enter-web-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/><rect x="7" y="11" width="10" height="6" rx="1" fill="currentColor"/></svg><svg id="exit-web-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18"/><rect x="9" y="12" width="6" height="4" rx="1"/></svg></button>
+          <button id="fullscreen-toggle" class="control-button" type="button" aria-label="Enter fullscreen" title="Fullscreen (F)" aria-pressed="false"><svg id="enter-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><svg id="exit-fullscreen-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden><path d="M3 9h6V3m6 0v6h6M9 21v-6H3m12 6v-6h6"/></svg></button>
+        </div>
+      </div>
+      <div id="speed-panel" class="speed-panel" hidden aria-label="Playback speed options">
+        <button id="speed-panel-close" class="speed-panel-header" type="button" aria-label="Close playback speed menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Playback speed</span>
+        </button>
+        <div id="speed-panel-value" class="speed-panel-value">1.00x</div>
+        <div class="speed-slider-row">
+          <button id="speed-step-down" class="speed-step-btn" type="button" aria-label="Decrease speed">−</button>
+          <input id="speed-control" class="speed-slider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" aria-label="Playback speed slider" aria-valuetext="1.00x">
+          <button id="speed-step-up" class="speed-step-btn" type="button" aria-label="Increase speed">+</button>
+        </div>
+        <div class="speed-presets-row" role="radiogroup" aria-label="Playback speed presets">
+          <div class="preset-wrapper">
+            <button type="button" class="speed-preset-pill" data-speed="1.0" aria-checked="true">1.0</button>
+            <span class="preset-subtext">Normal</span>
+          </div>
+          <div class="preset-wrapper">
+            <button type="button" class="speed-preset-pill" data-speed="1.25" aria-checked="false">1.25</button>
+          </div>
+          <div class="preset-wrapper">
+            <button type="button" class="speed-preset-pill" data-speed="1.5" aria-checked="false">1.5</button>
+          </div>
+          <div class="preset-wrapper">
+            <button type="button" class="speed-preset-pill" data-speed="2.0" aria-checked="false">2.0</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <noscript><p class="noscript">Enable JavaScript to play M3U8, MPD, FLV, MP4, and MKV videos.</p></noscript>
+</body>
+</html>
