@@ -16,12 +16,10 @@ Edit `channels.json` to configure your stream URLs, button titles, and keys.
   "streams": [
     {
       "title": "Main",
-      "url": "https://survapi.channel.or.jp/ex/proxy/fe41317c?type=dash",
+      "url": "example.com?type=dash",
       "type": "dash",
       "keys": [
-        "0ec16ee185e53f178347eeb388be70f8:5805464675410d84e9289ee2c47dd042",
-        "6d3ba563605830c3a1694611e40524d0:43759f4fa791544cb30cedfeec4f673a",
-        "c127f9fb374545e1e1804ce04da3af1c:fcaece86dd4425e8c3479a6e76728855"
+        "XXXXXXXXXXXXXX:YYYYYYYYYYYYYYYYYYY"
       ]
     }
   ]
